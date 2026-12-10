@@ -1,0 +1,55 @@
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการอาหารทั้งหมด (Pagination) - คาดหวัง 200
+GET {{host}}/menus?page=1&limit=4
+
+### 2. กรองรายการอาหารตามชื่อร้านและราคาสูงสุดพร้อมกัน - คาดหวัง 200
+GET {{host}}/menus?shop=ครัวป้าแจ๋ว&maxPrice=45
+
+### 3. ค้นหารายการอาหารจากชื่ออาหารหรือชื่อร้าน - คาดหวัง 200
+GET {{host}}/menus/search?q=กะเพรา
+
+### 4. อ่านข้อมูลอาหารรายตัว (รหัส 3) - คาดหวัง 200
+GET {{host}}/menus/3
+
+### 5. เพิ่มเมนูอาหารใหม่ - คาดหวัง 201
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวผัดต้มยำทะเล",
+  "shop": "ครัวป้าแจ๋ว",
+  "category": "rice",
+  "price": 55,
+  "spicyLevel": 3
+}
+
+### 6. แก้ไขราคาและระดับความเผ็ดของเมนูที่ 1 - คาดหวัง 200
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{
+  "price": 50,
+  "spicyLevel": 4
+}
+
+### 7. ลบเมนูที่ 11 (ที่เพิ่งสร้าง) - คาดหวัง 204 และไม่มี Body
+DELETE {{host}}/menus/11
+
+### 8. [Error Case 1] กรองด้วย maxPrice ที่ติดลบ - คาดหวัง 400
+GET {{host}}/menus?maxPrice=-10
+
+### 9. [Error Case 2] เพิ่มเมนูใหม่โดยใส่ category ที่ไม่อยู่ในระบบ และราคาเกิน 500 - คาดหวัง 400
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "สเต็กเนื้อวากิว",
+  "shop": "ครัวลุงพล",
+  "category": "steak",
+  "price": 990,
+  "spicyLevel": 0
+}
+
+### 10. [Error Case 3] ค้นหาเมนูที่ไม่มีอยู่จริง (รหัส 99) - คาดหวัง 404
+GET {{host}}/menus/99
