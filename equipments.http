@@ -1,0 +1,55 @@
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการอุปกรณ์ทั้งหมด (Pagination) - คาดหวัง 200
+GET {{host}}/equipments?page=1&limit=3
+
+### 2. กรองตามประเภทและสถานะพร้อมกัน - คาดหวัง 200
+GET {{host}}/equipments?type=laptop&status=available
+
+### 3. ค้นหาจากชื่ออุปกรณ์ (ไม่สนตัวพิมพ์เล็ก-ใหญ่) - คาดหวัง 200
+GET {{host}}/equipments/search?q=sony
+
+### 4. อ่านอุปกรณ์รายตัว (รหัส 1) - คาดหวัง 200
+GET {{host}}/equipments/1
+
+### 5. เพิ่มอุปกรณ์ใหม่ - คาดหวัง 201
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "DJI Osmo Pocket 3",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 450,
+  "year": 2567
+}
+
+### 6. แก้ไขสถานะและราคาอุปกรณ์รหัส 2 - คาดหวัง 200
+PATCH {{host}}/equipments/2
+Content-Type: application/json
+
+{
+  "status": "available",
+  "pricePerDay": 850
+}
+
+### 7. ลบอุปกรณ์รหัส 11 - คาดหวัง 204
+DELETE {{host}}/equipments/11
+
+### 8. [Error Case 1] กรองด้วย type ที่ไม่มีในระบบ - คาดหวัง 400
+GET {{host}}/equipments?type=drone
+
+### 9. [Error Case 2] เพิ่มอุปกรณ์ใหม่ที่ปีไม่อยู่ในช่วง 2550-2569 - คาดหวัง 400
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "iPad Pro",
+  "type": "laptop",
+  "status": "available",
+  "pricePerDay": 500,
+  "year": 2575
+}
+
+### 10. [Error Case 3] ค้นหาอุปกรณ์รหัส 99 ที่ไม่มีอยู่จริง - คาดหวัง 404
+GET {{host}}/equipments/99

@@ -1,0 +1,55 @@
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการจองทั้งหมด (Pagination) - คาดหวัง 200
+GET {{host}}/bookings?page=1&limit=4
+
+### 2. กรองตามห้องและวันที่พร้อมกัน - คาดหวัง 200
+GET {{host}}/bookings?room=R301&date=2026-12-14
+
+### 3. ค้นหาจากชื่อผู้จอง - คาดหวัง 200
+GET {{host}}/bookings/search?q=สุชาดา
+
+### 4. อ่านรายการจองรายตัว (รหัส 2) - คาดหวัง 200
+GET {{host}}/bookings/2
+
+### 5. สร้างรายการจองใหม่ - คาดหวัง 201
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R302",
+  "bookedBy": "กิตติพงศ์ รักชาติ",
+  "date": "2026-12-20",
+  "startHour": 13,
+  "hours": 2
+}
+
+### 6. แก้ไขเวลาเริ่มและจำนวนชั่วโมงของรายการที่ 1 - คาดหวัง 200
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{
+  "startHour": 10,
+  "hours": 3
+}
+
+### 7. ลบรายการจองรหัส 11 - คาดหวัง 204
+DELETE {{host}}/bookings/11
+
+### 8. [Error Case 1] กรองด้วยรูปแบบวันที่ไม่ถูกต้อง (ไม่ใช่ YYYY-MM-DD) - คาดหวัง 400
+GET {{host}}/bookings?date=14-12-2026
+
+### 9. [Error Case 2] จองห้องโดยระบุ startHour นอกช่วง 8-18 น. - คาดหวัง 400
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R401",
+  "bookedBy": "ทดสอบ จองดึก",
+  "date": "2026-12-21",
+  "startHour": 20,
+  "hours": 2
+}
+
+### 10. [Error Case 3] ค้นหารายการจองรหัส 99 ที่ไม่มีอยู่จริง - คาดหวัง 404
+GET {{host}}/bookings/99
